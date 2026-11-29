@@ -1,0 +1,927 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Value List</title>
+
+<style>
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    background: #f4f4f4;
+    color: #222;
+}
+
+header {
+    min-height: 70px;
+    background: #fff;
+    border-bottom: 1px solid #ddd;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 35px;
+}
+
+.logo {
+    font-size: 25px;
+    font-weight: bold;
+    white-space: nowrap;
+}
+
+.logo span {
+    color: #888;
+}
+
+.header-buttons {
+    display: flex;
+    align-items: center;
+    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+.language-btn {
+    background: #f5f5f5;
+    border: 1px solid #ddd;
+    color: #333;
+    padding: 10px 16px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 14px;
+    font-weight: bold;
+    transition: 0.2s;
+}
+
+.language-btn:hover {
+    background: #e8e8e8;
+    border-color: #aaa;
+}
+
+.search-box {
+    display: flex;
+    justify-content: center;
+    margin: 30px auto;
+}
+
+.search {
+    width: 90%;
+    max-width: 600px;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 12px;
+    padding: 15px 18px;
+    color: #222;
+    outline: none;
+    font-size: 16px;
+}
+
+.search:focus {
+    border-color: #888;
+}
+
+.title {
+    width: 90%;
+    max-width: 1100px;
+    margin: 20px auto;
+}
+
+.title h1 {
+    font-size: 30px;
+}
+
+.title p {
+    color: #888;
+    margin-top: 7px;
+}
+
+.items {
+    width: 90%;
+    max-width: 1100px;
+    margin: 25px auto 60px;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(230px, 1fr));
+    gap: 18px;
+}
+
+.card {
+    background: white;
+    border: 1px solid #e0e0e0;
+    border-radius: 15px;
+    padding: 20px;
+    transition: 0.2s;
+}
+
+.card:hover {
+    transform: translateY(-4px);
+    border-color: #aaa;
+    background: #fafafa;
+}
+
+.item-name {
+    font-size: 19px;
+    font-weight: bold;
+    margin-bottom: 8px;
+    overflow-wrap: anywhere;
+}
+
+.rarity {
+    color: #888;
+    font-size: 13px;
+}
+
+.value {
+    margin-top: 18px;
+    font-size: 22px;
+    font-weight: bold;
+    color: #555;
+}
+
+.value-label {
+    color: #999;
+    font-size: 12px;
+    margin-right: 5px;
+}
+
+.cash-value {
+    margin-top: 9px;
+    font-size: 15px;
+    font-weight: bold;
+    color: #777;
+    overflow-wrap: anywhere;
+}
+
+.cash-label {
+    color: #aaa;
+    font-size: 12px;
+    margin-right: 4px;
+}
+
+/* 팝업 */
+
+.code-modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    z-index: 9999;
+    background: rgba(0, 0, 0, 0.55);
+    justify-content: center;
+    align-items: center;
+    padding: 16px;
+}
+
+.code-window {
+    width: 100%;
+    max-width: 500px;
+    max-height: 85vh;
+    overflow-y: auto;
+    background: white;
+    border: 1px solid #ddd;
+    border-radius: 18px;
+    padding: 24px;
+    box-shadow: 0 10px 35px rgba(0,0,0,0.12);
+    animation: popIn 0.2s ease;
+}
+
+@keyframes popIn {
+    from {
+        opacity: 0;
+        transform: scale(0.95);
+    }
+    to {
+        opacity: 1;
+        transform: scale(1);
+    }
+}
+
+.code-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.code-header h2 {
+    font-size: 24px;
+}
+
+.close-btn {
+    background: #eee;
+    color: #333;
+    border: 1px solid #ddd;
+    border-radius: 8px;
+    padding: 8px 12px;
+    cursor: pointer;
+    font-size: 16px;
+}
+
+.close-btn:hover {
+    background: #ddd;
+}
+
+.code-subtitle {
+    color: #888;
+    margin: 10px 0 20px;
+    font-size: 14px;
+}
+
+.code-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 12px;
+    background: #f7f7f7;
+    border: 1px solid #e5e5e5;
+    border-radius: 12px;
+    padding: 16px;
+    margin-top: 12px;
+}
+
+.code-item h3 {
+    font-size: 16px;
+    color: #333;
+    overflow-wrap: anywhere;
+}
+
+.code-item p {
+    font-size: 13px;
+    color: #888;
+    margin-top: 5px;
+}
+
+.copy-btn {
+    background: #555;
+    color: white;
+    border: none;
+    border-radius: 8px;
+    padding: 10px 14px;
+    font-weight: bold;
+    cursor: pointer;
+    flex-shrink: 0;
+    transition: 0.2s;
+}
+
+.copy-btn:hover {
+    background: #333;
+}
+
+.copy-btn.copied {
+    background: #198754;
+}
+
+.no-codes {
+    color: #888;
+    text-align: center;
+    padding: 25px 0;
+}
+
+.sign-multiplier {
+    color: #555;
+    font-size: 21px;
+    font-weight: bold;
+    white-space: nowrap;
+    flex-shrink: 0;
+}
+
+.sign-badge {
+    display: inline-block;
+    margin-top: 8px;
+    padding: 5px 10px;
+    border-radius: 7px;
+    background: #eee;
+    border: 1px solid #ddd;
+    color: #666;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+@media (max-width: 600px) {
+    header {
+        padding: 12px 14px;
+        flex-wrap: wrap;
+    }
+
+    .logo {
+        font-size: 22px;
+    }
+
+    .header-buttons {
+        gap: 6px;
+    }
+
+    .language-btn {
+        padding: 9px 10px;
+        font-size: 12px;
+    }
+
+    .title h1 {
+        font-size: 25px;
+    }
+
+    .items {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 10px;
+    }
+
+    .card {
+        padding: 14px;
+        min-width: 0;
+    }
+
+    .item-name {
+        font-size: 16px;
+    }
+
+    .value {
+        font-size: 19px;
+    }
+
+    .cash-value {
+        font-size: 13px;
+    }
+
+    .code-window {
+        padding: 18px;
+    }
+
+    .code-header h2 {
+        font-size: 21px;
+    }
+
+    .code-item {
+        padding: 12px;
+    }
+
+    .copy-btn {
+        padding: 9px 11px;
+        font-size: 12px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <div class="logo">
+        VALUE<span>LIST</span>
+    </div>
+
+    <div class="header-buttons">
+        <button class="language-btn" onclick="toggleCodeList()">
+            CODE LIST
+        </button>
+
+        <button class="language-btn" onclick="toggleSignList()">
+            SIGN LIST
+        </button>
+
+        <button class="language-btn" id="languageBtn" onclick="toggleLanguage()">
+            한국어
+        </button>
+    </div>
+</header>
+
+<div class="search-box">
+    <input
+        type="text"
+        class="search"
+        id="search"
+        placeholder="Search..."
+        oninput="searchItems()"
+    >
+</div>
+
+<div class="title">
+    <h1 id="title">📊 Value List</h1>
+    <p id="subtitle">Find the Value</p>
+</div>
+
+<div class="items" id="items"></div>
+
+<!-- CODE LIST -->
+<div class="code-modal" id="codeModal">
+    <div class="code-window">
+
+        <div class="code-header">
+            <h2 id="codeTitle">🎁 CODE LIST</h2>
+
+            <button class="close-btn"
+                onclick="toggleCodeList(false)">✕</button>
+        </div>
+
+        <p class="code-subtitle" id="codeSubtitle">
+            Redeem codes for rewards!
+        </p>
+
+        <div id="codeItems"></div>
+    </div>
+</div>
+
+<!-- SIGN LIST -->
+<div class="code-modal" id="signModal">
+    <div class="code-window">
+
+        <div class="code-header">
+            <h2 id="signTitle">✍️ SIGN LIST</h2>
+
+            <button class="close-btn"
+                onclick="toggleSignList(false)">✕</button>
+        </div>
+
+        <p class="code-subtitle" id="signSubtitle">
+            Check signed units and their multipliers!
+        </p>
+
+        <div id="signItems"></div>
+    </div>
+</div>
+
+<script>
+
+/* =========================
+   아이템 목록
+   cashValue.kr = 원화
+   cashValue.us = 달러
+========================= */
+
+const items = [
+
+    {
+        name: "Santa Upgraded Titan Tvman",
+        koreanName: "산타 업그레이드 타이탄 티비맨",
+        rarity: "Infinity",
+        koreanRarity: "인피니티",
+        value: "25k",
+        cashValue: { kr: "34,500", us: "28" }
+    },
+
+    {
+        name: "Titan Speakerman 3.0",
+        koreanName: "타이탄 스피커맨 3.0",
+        rarity: "Astral",
+        koreanRarity: "아스트랄",
+        value: "18k",
+        cashValue: { kr: "23,000", us: "18.5" }
+    },
+
+    {
+        name: "Upgraded Titan TVman",
+        koreanName: "업그레이드 타이탄 티비맨",
+        rarity: "Secret",
+        koreanRarity: "시크릿",
+        value: "9K",
+        cashValue: { kr: "12,000", us: "9" }
+    },
+
+    {
+        name: "Upgraded Titan Speakerman",
+        koreanName: "업그레이드 타이탄 스피커맨",
+        rarity: "Mythic",
+        koreanRarity: "신화",
+        value: "3k",
+        cashValue: { kr: "4,500", us: "3" }
+    },
+
+    {
+        name: "Upgraded Titan Cameraman",
+        koreanName: "업그레이드 타이탄 카메라맨",
+        rarity: "Mythic",
+        koreanRarity: "신화",
+        value: "4k",
+        cashValue: { kr: "6,000", us: "4.5" }
+    },
+
+    {
+        name: "Mech Cameraman",
+        koreanName: "메카 카메라맨",
+        rarity: "Legendary",
+        koreanRarity: "전설",
+        value: "900",
+        cashValue: { kr: "1,000", us: "0.7" }
+    },
+
+    {
+        name: "Titan Speakerman",
+        koreanName: "타이탄 스피커맨",
+        rarity: "Legendary",
+        koreanRarity: "전설",
+        value: "850",
+        cashValue: { kr: "900", us: "0.5" }
+    },
+
+    {
+        name: "Titan TVman",
+        koreanName: "타이탄 티비맨",
+        rarity: "Legendary",
+        koreanRarity: "전설",
+        value: "850",
+        cashValue: { kr: "900", us: "0.5" }
+    },
+
+    {
+        name: "Engineer Cameraguy",
+        koreanName: "엔지니어 카메라가이",
+        rarity: "Exclusive (Limited)",
+        koreanRarity: "익스클루시브 (한정판)",
+        value: "10k",
+        cashValue: { kr: "19,000", us: "15" }
+    },
+
+
+    {
+        name: "Green Laser Cameraman",
+        koreanName: "그린 레이저 카메라맨",
+        rarity: "Exclusive (Limited)",
+        koreanRarity: "익스클루시브 (한정판)",
+        value: "40k",
+        cashValue: { kr: "56,500", us: "45" }
+    },
+];
+
+
+/* =========================
+   코드 목록
+========================= */
+
+const codes = [
+    {
+        code: "FREE",
+        reward: "250 Coins",
+        koreanReward: "100 코인"
+    }
+];
+
+
+/* =========================
+   사인 목록
+========================= */
+
+const signs = [
+    { name: "QPALDJW_TY", koreanName: "QPALDJW_TY", multiplier: "X1.5" },
+    { name: "siyul_lee1", koreanName: "siyul_lee1", multiplier: "X1.2" },
+    { name: "ventmanso", koreanName: "ventmanso", multiplier: "X1.2" },
+    { name: "Tradefriend2", koreanName: "Tradefriend2", multiplier: "X1.3" },
+    { name: "Fn2d6", koreanName: "Fn2d6", multiplier: "X1.2" },
+    { name: "denapory", koreanName: "denapory", multiplier: "X1.2" },
+    { name: "kaandiebiriyokartik", koreanName: "kaandiebiriyokartik", multiplier: "X1.3" },
+    { name: "1wimmon_2", koreanName: "1wimmon_2", multiplier: "X1.2" },
+    { name: "zzzzzzzzz_119", koreanName: "zzzzzzzzz_119", multiplier: "X1.5" },
+    { name: "NOOB2830009", koreanName: "NOOB2830009", multiplier: "X1.5" },
+    { name: "zxcvbnm_xox", koreanName: "zxcvbnm_xox", multiplier: "X1.8" },
+    { name: "duelsnxh", koreanName: "duelsnxh", multiplier: "X2" },
+    { name: "Dev_Bacone", koreanName: "Dev_Bacone", multiplier: "X3" }
+];
+
+
+let korean = false;
+
+
+/* =========================
+   아이템 표시
+========================= */
+
+function displayItems(list) {
+    const container = document.getElementById("items");
+    container.innerHTML = "";
+
+    if (list.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "no-codes";
+        empty.textContent = korean
+            ? "아이템을 찾을 수 없습니다."
+            : "No items found.";
+
+        container.appendChild(empty);
+        return;
+    }
+
+    list.forEach(item => {
+        const card = document.createElement("div");
+        card.className = "card";
+
+        const name = document.createElement("div");
+        name.className = "item-name";
+        name.textContent = korean ? item.koreanName : item.name;
+
+        const rarity = document.createElement("div");
+        rarity.className = "rarity";
+        rarity.textContent = korean ? item.koreanRarity : item.rarity;
+
+        const value = document.createElement("div");
+        value.className = "value";
+
+        const label = document.createElement("span");
+        label.className = "value-label";
+        label.textContent = korean ? "가치" : "VALUE";
+
+        value.append(label, document.createTextNode(" " + item.value));
+
+        const cash = document.createElement("div");
+        cash.className = "cash-value";
+
+        const cashLabel = document.createElement("span");
+        cashLabel.className = "cash-label";
+
+        cashLabel.textContent = korean
+            ? "현금 가치:"
+            : "Cash Value:";
+
+        const cashAmount = korean
+            ? (item.cashValue?.kr
+                ? item.cashValue.kr + "원"
+                : "미설정")
+            : (item.cashValue?.us
+                ? "~$" + item.cashValue.us
+                : "Not set");
+
+        cash.append(
+            cashLabel,
+            document.createTextNode(" " + cashAmount)
+        );
+
+        card.append(name, rarity, value, cash);
+        container.appendChild(card);
+    });
+}
+
+
+/* =========================
+   언어 변경
+========================= */
+
+function toggleLanguage() {
+    korean = !korean;
+
+    document.getElementById("title").textContent =
+        korean ? "📊 가치표" : "📊 Value List";
+
+    document.getElementById("subtitle").textContent =
+        korean
+            ? "아이템의 가치를 확인하세요"
+            : "Find the Value";
+
+    document.getElementById("languageBtn").textContent =
+        korean ? "English" : "한국어";
+
+    document.getElementById("search").placeholder =
+        korean ? "검색..." : "Search...";
+
+    document.getElementById("codeTitle").textContent =
+        korean ? "🎁 코드 목록" : "🎁 CODE LIST";
+
+    document.getElementById("codeSubtitle").textContent =
+        korean
+            ? "게임 보상 코드를 확인하세요!"
+            : "Redeem codes for rewards!";
+
+    document.getElementById("signTitle").textContent =
+        korean ? "✍️ 사인 목록" : "✍️ SIGN LIST";
+
+    document.getElementById("signSubtitle").textContent =
+        korean
+            ? "사인과 배율을 확인하세요!"
+            : "Check signed units and their multipliers!";
+
+    displayCodes();
+    displaySigns();
+    searchItems();
+}
+
+
+/* =========================
+   아이템 검색
+========================= */
+
+function searchItems() {
+    const query = document
+        .getElementById("search")
+        .value
+        .trim()
+        .toLowerCase();
+
+    const filtered = items.filter(item =>
+        item.name.toLowerCase().includes(query) ||
+        item.koreanName.toLowerCase().includes(query) ||
+        item.rarity.toLowerCase().includes(query) ||
+        item.koreanRarity.toLowerCase().includes(query)
+    );
+
+    displayItems(filtered);
+}
+
+
+/* =========================
+   CODE LIST 열기 / 닫기
+========================= */
+
+function toggleCodeList(forceOpen) {
+    const modal = document.getElementById("codeModal");
+
+    const shouldOpen = typeof forceOpen === "boolean"
+        ? forceOpen
+        : modal.style.display !== "flex";
+
+    modal.style.display = shouldOpen ? "flex" : "none";
+}
+
+
+/* =========================
+   SIGN LIST 열기 / 닫기
+========================= */
+
+function toggleSignList(forceOpen) {
+    const modal = document.getElementById("signModal");
+
+    const shouldOpen = typeof forceOpen === "boolean"
+        ? forceOpen
+        : modal.style.display !== "flex";
+
+    modal.style.display = shouldOpen ? "flex" : "none";
+}
+
+
+/* =========================
+   코드 목록 표시
+========================= */
+
+function displayCodes() {
+    const container = document.getElementById("codeItems");
+    container.innerHTML = "";
+
+    if (codes.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "no-codes";
+        empty.textContent = korean
+            ? "현재 등록된 코드가 없습니다."
+            : "No codes available.";
+
+        container.appendChild(empty);
+        return;
+    }
+
+    codes.forEach(item => {
+        const row = document.createElement("div");
+        row.className = "code-item";
+
+        const info = document.createElement("div");
+
+        const name = document.createElement("h3");
+        name.textContent = item.code;
+
+        const reward = document.createElement("p");
+        reward.textContent = korean
+            ? item.koreanReward
+            : item.reward;
+
+        const button = document.createElement("button");
+        button.className = "copy-btn";
+        button.textContent = korean ? "복사" : "COPY";
+        button.type = "button";
+
+        button.addEventListener("click", () => {
+            copyCode(item.code, button);
+        });
+
+        info.append(name, reward);
+        row.append(info, button);
+        container.appendChild(row);
+    });
+}
+
+
+/* =========================
+   사인 목록 표시
+========================= */
+
+function displaySigns() {
+    const container = document.getElementById("signItems");
+    container.innerHTML = "";
+
+    if (signs.length === 0) {
+        const empty = document.createElement("p");
+        empty.className = "no-codes";
+        empty.textContent = korean
+            ? "현재 등록된 사인이 없습니다."
+            : "No signatures available.";
+
+        container.appendChild(empty);
+        return;
+    }
+
+    signs.forEach(sign => {
+        const row = document.createElement("div");
+        row.className = "code-item";
+
+        const info = document.createElement("div");
+
+        const name = document.createElement("h3");
+        name.textContent = korean
+            ? sign.koreanName
+            : sign.name;
+
+        const description = document.createElement("p");
+        description.textContent = korean
+            ? "사인 배율"
+            : "Signature Multiplier";
+
+        const badge = document.createElement("span");
+        badge.className = "sign-badge";
+        badge.textContent = korean ? "인증된 사인" : "SIGNED";
+
+        info.append(name, description, badge);
+
+        const multiplier = document.createElement("div");
+        multiplier.className = "sign-multiplier";
+        multiplier.textContent = sign.multiplier;
+
+        row.append(info, multiplier);
+        container.appendChild(row);
+    });
+}
+
+
+/* =========================
+   코드 복사
+========================= */
+
+async function copyCode(code, button) {
+    try {
+        if (navigator.clipboard && window.isSecureContext) {
+            await navigator.clipboard.writeText(code);
+        } else {
+            const input = document.createElement("textarea");
+            input.value = code;
+            input.style.position = "fixed";
+            input.style.left = "-9999px";
+
+            document.body.appendChild(input);
+            input.focus();
+            input.select();
+
+            const success = document.execCommand("copy");
+            input.remove();
+
+            if (!success) {
+                throw new Error("Copy failed");
+            }
+        }
+
+        button.textContent = korean ? "복사 완료!" : "COPIED!";
+        button.classList.add("copied");
+
+        setTimeout(() => {
+            button.textContent = korean ? "복사" : "COPY";
+            button.classList.remove("copied");
+        }, 1500);
+
+    } catch (error) {
+        window.prompt(
+            korean ? "코드를 복사하세요:" : "Copy this code:",
+            code
+        );
+    }
+}
+
+
+/* =========================
+   창 바깥 클릭 및 ESC 닫기
+========================= */
+
+["codeModal", "signModal"].forEach(id => {
+    const modal = document.getElementById(id);
+
+    modal.addEventListener("click", event => {
+        if (event.target === event.currentTarget) {
+            modal.style.display = "none";
+        }
+    });
+});
+
+document.addEventListener("keydown", event => {
+    if (event.key === "Escape") {
+        toggleCodeList(false);
+        toggleSignList(false);
+    }
+});
+
+
+/* =========================
+   처음 실행
+========================= */
+
+displayItems(items);
+displayCodes();
+displaySigns();
+
+</script>
+
+</body>
+</html>
